@@ -53,10 +53,11 @@ jobs:
               with:
                   ref: ${{ inputs.npm_tag }}
 
+            # No registry-url: it makes setup-node write an .npmrc with a placeholder
+            # NODE_AUTH_TOKEN, which npm would use instead of exchanging the OIDC token.
             - uses: actions/setup-node@v4
               with:
                   node-version: latest
-                  registry-url: "https://registry.npmjs.org"
 
             - uses: oven-sh/setup-bun@v2
               with:
@@ -65,7 +66,7 @@ jobs:
             - name: Install dependencies
               run: bun install --frozen-lockfile
 
+            # Authentication comes from the OIDC token, so no npm token is needed.
+            # The trusted publisher on npmjs.com must name this workflow file.
             - name: Publish package
-              env:
-                  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
               run: npm publish --provenance --access public
